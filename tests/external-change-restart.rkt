@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/runtime-path mcp)
+(require compiler/find-exe rackunit racket/file racket/port racket/runtime-path mcp)
 (define-runtime-path worker "external-change-worker.rkt")
 (define directory (make-temporary-file "external-change-restart-~a" 'directory))
 (define database (build-path directory "state.sqlite"))
@@ -8,7 +8,7 @@
 (define source (make-external-change-source "external-database" "1" (lambda args (error 'test "inspection must not read feed")) #:initial-cursor 0))
 (define (run mode expected)
   (define-values (process out in err)
-    (subprocess #f #f #f (find-executable-path "racket") worker database feed delivery mode))
+    (subprocess #f #f #f (find-exe) worker database feed delivery mode))
   (close-output-port in)
   (define watchdog (thread (lambda () (unless (sync/timeout 30 process) (subprocess-kill process #t)))))
   (define stdout (port->string out)) (define stderr (port->string err))

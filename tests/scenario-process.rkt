@@ -1,10 +1,10 @@
 #lang racket/base
-(require rackunit racket/file racket/runtime-path racket/string mcp mcp/scenario mcp/stdio)
+(require compiler/find-exe rackunit racket/file racket/runtime-path racket/string mcp mcp/scenario mcp/stdio)
 (define-runtime-path approval "../examples/approval.rkt")
 (define-runtime-path http-fixture "../dev/subscription-server.rkt")
 (define directory (make-temporary-file "process-scenario-~a" 'directory))
 (define database (build-path directory "state.sqlite"))
-(define racket (find-executable-path "racket"))
+(define racket (find-exe))
 (define retained #f)
 (dynamic-wind void
   (lambda ()

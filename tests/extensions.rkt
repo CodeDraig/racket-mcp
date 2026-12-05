@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/port racket/runtime-path mcp
+(require compiler/find-exe rackunit racket/port racket/runtime-path mcp
          (rename-in "../examples/extensions/approval.rkt" [request-approval ask])
          (for-syntax racket/base syntax/parse))
 (workflow (approval [name String]) #:version "1"
@@ -36,7 +36,7 @@
 
 (define-runtime-path executable "extension-server.rkt")
 (define-values (process output input errors)
-  (subprocess #f #f #f (find-executable-path "racket") executable))
+  (subprocess #f #f #f (find-exe) executable))
 (write-json (hasheq 'jsonrpc "2.0" 'id 7 'method "tools/call"
                     'params (hasheq '_meta (request-meta) 'name "ping")) input)
 (newline input) (flush-output input)

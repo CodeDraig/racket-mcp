@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/runtime-path racket/port compiler/cm mcp/scenario mcp/private/module-observation)
+(require compiler/find-exe rackunit racket/file racket/runtime-path racket/port compiler/cm mcp/scenario mcp/private/module-observation)
 (define-runtime-path fixture "../dev/command-observation-server.rkt")
 (test-case "cold source entry captures ordinary bootstrap dependencies"
   (define directory (make-temporary-file "mcp-reader-bootstrap-~a" 'directory))
@@ -9,7 +9,7 @@
       ;; A new path has no compiled application; dependency libraries may use
       ;; their installed bytecode, as in normal direct source execution.
       (copy-file fixture application)
-      (call-with-scenario-process (list (find-executable-path "racket") application)
+      (call-with-scenario-process (list (find-exe) application)
         (lambda (session)
           (define response (scenario-process-call session "tools/call" (hasheq 'name "capture-baseline")))
           (check-false (hash-has-key? response 'error))
@@ -32,7 +32,7 @@
       (copy-file kernel-worker worker)
       (call-with-module-observation (lambda () (managed-compile-zo worker)))
       (define-values (process out in err)
-        (subprocess #f #f #f (find-executable-path "racket") worker fixture))
+        (subprocess #f #f #f (find-exe) worker fixture))
       (close-output-port in)
       (define watchdog (thread (lambda () (unless (sync/timeout 30 process) (subprocess-kill process #t)))))
       (define output (port->string out))

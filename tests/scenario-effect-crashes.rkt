@@ -1,5 +1,5 @@
 #lang racket/base
-(require db rackunit racket/file racket/list racket/runtime-path mcp mcp/scenario)
+(require compiler/find-exe db rackunit racket/file racket/list racket/runtime-path mcp mcp/scenario)
 (define-runtime-path fixture "effect-crash-server.rkt")
 (define root (make-temporary-file "scenario-effect-crashes-~a" 'directory))
 (define (await-file path)
@@ -20,7 +20,7 @@
         (define directory (build-path root (format "~a-~a-~a" transport policy boundary)))
         (make-directory directory)
         (call-with-scenario-process
-          (list (find-executable-path "racket") fixture directory (symbol->string policy) boundary (symbol->string transport))
+          (list (find-exe) fixture directory (symbol->string policy) boundary (symbol->string transport))
           (lambda (session)
             (define initial-response (scenario-process-call session "tools/call" (hasheq 'name "mutate")))
             (check-true (hash-has-key? initial-response 'result) (format "initial: ~s" initial-response))

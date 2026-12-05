@@ -1,10 +1,10 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/runtime-path mcp/json)
+(require compiler/find-exe rackunit racket/file racket/port racket/runtime-path mcp/json)
 (define-runtime-path worker "render-provenance-worker.rkt")
 (define directory (make-temporary-file "mcp-render-provenance-~a" 'directory))
 (define (run)
   (define-values (process out in err)
-    (subprocess #f #f #f (find-executable-path "racket") worker
+    (subprocess #f #f #f (find-exe) worker
       (build-path directory "state.sqlite") (build-path directory "reads") (build-path directory "token")))
   (close-output-port in)
   (unless (sync/timeout 10 process) (subprocess-kill process #t) (subprocess-wait process))

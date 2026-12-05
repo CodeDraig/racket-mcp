@@ -1,10 +1,10 @@
 #lang racket/base
-(require rackunit racket/file racket/list racket/port racket/runtime-path mcp/json)
+(require compiler/find-exe rackunit racket/file racket/list racket/port racket/runtime-path mcp/json)
 (define-runtime-path worker "task-recovery-worker.rkt")
 (define dir (make-temporary-file "task-recovery-process-~a" 'directory))
 (define (invoke database marker mode kill?)
   (define-values (process out in err)
-    (subprocess #f #f #f (find-executable-path "racket") worker database marker mode))
+    (subprocess #f #f #f (find-exe) worker database marker mode))
   (close-output-port in)
   (dynamic-wind void
     (lambda ()

@@ -1,12 +1,12 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/string mcp/stdio)
+(require compiler/find-exe rackunit racket/file racket/port racket/string mcp/stdio)
 (define directory (make-temporary-file "mcp-direct-entry-~a" 'directory))
 (define application (build-path directory "application.rkt"))
 (define database (build-path directory "state.sqlite"))
 (define instantiated (build-path directory "instantiated.txt"))
 (define (call [state #f])
   (define-values (process out in err)
-    (subprocess #f #f #f (find-executable-path "racket") application "--state" database "--transport" "stdio"))
+    (subprocess #f #f #f (find-exe) application "--state" database "--transport" "stdio"))
   (define client (make-stdio-client out in #:timeout 15))
   (dynamic-wind void
     (lambda ()
@@ -23,7 +23,7 @@
       (check-equal? (subprocess-status process) 0 stderr))))
 (define (reject . args)
   (define-values (process out in err)
-    (apply subprocess #f #f #f (find-executable-path "racket") application args))
+    (apply subprocess #f #f #f (find-exe) application args))
   (close-output-port in)
   (dynamic-wind void
     (lambda ()

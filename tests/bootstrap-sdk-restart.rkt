@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/path racket/runtime-path racket/system mcp/scenario)
+(require compiler/find-exe rackunit racket/file racket/path racket/runtime-path racket/system mcp/scenario)
 (define-runtime-path sdk "../mcp")
 (define-runtime-path metaschemas "../vendor/metaschemas")
 (define directory (make-temporary-file "mcp-sdk-restart-~a" 'directory))
@@ -36,13 +36,13 @@
           (lambda (out)
             (parameterize ([current-environment-variables env]
                            [current-output-port out] [current-error-port out])
-              (system* (find-executable-path "raco") "make"
+              (system* (find-exe) "-l-" "raco" "make"
                        (build-path copy "command.rkt") (build-path copy "lang.rkt")
                        (build-path copy "lang" "reader.rkt"))))))
       (unless success? (error 'bootstrap-sdk-restart "SDK build failed: ~a" (file->string log))))
     (build-sdk!)
     (call-with-scenario-process
-      (list (find-executable-path "racket") "-l" "mcp/command" "--"
+      (list (find-exe) "-l" "mcp/command" "--"
             "--runtime-build-id" "same-runtime-id" "--state" database "serve" application)
       (lambda (session)
         (define args (hasheq 'name "work"))

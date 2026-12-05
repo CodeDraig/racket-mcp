@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/system mcp/stdio)
+(require compiler/find-exe rackunit racket/file racket/port racket/system mcp/stdio)
 (for ([compiled? '(#f #t)])
   (test-case (if compiled? "ordinary compiled direct entry" "ordinary source direct entry")
     (define directory (make-temporary-file "mcp-declared-cli-~a" 'directory))
@@ -13,11 +13,11 @@
       (call-with-output-file helper #:exists 'truncate
         (lambda (out) (fprintf out "#lang racket/base\n(provide helper)\n(define (helper) ~s)\n" value))))
     (define (compile!)
-      (when compiled? (check-true (system* (find-executable-path "raco") "make" application))))
+      (when compiled? (check-true (system* (find-exe) "-l-" "raco" "make" application))))
     (define (call build [state #f])
       (set! launches (add1 launches))
       (define-values (process out in err)
-        (subprocess #f #f #f (find-executable-path "racket") application "--build-id" build "--state" database))
+        (subprocess #f #f #f (find-exe) application "--build-id" build "--state" database))
       (define client (make-stdio-client out in #:timeout 15))
       (dynamic-wind void
         (lambda ()

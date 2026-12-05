@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/file racket/port racket/string)
+(require compiler/find-exe racket/file racket/port racket/string)
 
 ;; An explicit release-gate probe, not an expected-failure unit test. Exit nonzero
 ;; if any advertised phase case fails. The syntax-spec cases do not import MCP.
@@ -59,7 +59,7 @@
             (displayln "#lang racket/base" out)
             (for ([form (in-list (source sdk? phase))]) (write form out) (newline out))))
         (define-values (process out in err)
-          (subprocess #f #f #f (find-executable-path "racket") file))
+          (subprocess #f #f #f (find-exe) file))
         (close-output-port in)
         (define timed-out? #f)
         (define watchdog

@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/runtime-path mcp/stdio mcp/storage)
+(require compiler/find-exe rackunit racket/file racket/port racket/runtime-path mcp/stdio mcp/storage)
 (define-runtime-path cli "../mcp/cli.rkt")
 (define directory (make-temporary-file "mcp-upstream-task-restart-~a" 'directory))
 (define application (build-path directory "application.rkt"))
@@ -8,7 +8,7 @@
 (define caps (hasheq 'elicitation (hasheq) 'extensions (hasheq 'io.modelcontextprotocol/tasks (hasheq))))
 (define (session proc)
   (define-values (process out in err)
-    (subprocess #f #f #f (find-executable-path "racket") cli "--state" database "serve" application))
+    (subprocess #f #f #f (find-exe) cli "--state" database "serve" application))
   (define client (make-stdio-client out in #:timeout 10))
   (dynamic-wind void
     (lambda () (proc (lambda (method params)

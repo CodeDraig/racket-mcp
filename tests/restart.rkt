@@ -1,11 +1,11 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/runtime-path racket/string mcp)
+(require compiler/find-exe rackunit racket/file racket/port racket/runtime-path racket/string mcp)
 (define-runtime-path worker "restart-worker.rkt")
 (define dir (make-temporary-file "mcp-restart-~a" 'directory (current-directory)))
 (define db (build-path dir "state.sqlite"))
 (define marker (build-path dir "mutation.txt"))
 (define (run)
-  (define-values (process out in err) (subprocess #f #f #f (find-executable-path "racket") worker db marker))
+  (define-values (process out in err) (subprocess #f #f #f (find-exe) worker db marker))
   (close-output-port in)
   (define stdout (port->string out)) (define stderr (port->string err))
   (subprocess-wait process) (close-input-port out) (close-input-port err)

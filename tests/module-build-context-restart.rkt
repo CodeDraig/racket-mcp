@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/path racket/port racket/runtime-path racket/string mcp/json)
+(require compiler/find-exe rackunit racket/file racket/path racket/port racket/runtime-path racket/string mcp/json)
 (define-runtime-path worker "module-build-context-worker.rkt")
 (define directory (make-temporary-file "mcp-module-context-restart-~a" 'directory))
 (define application (build-path directory "application.rkt"))
@@ -12,7 +12,7 @@
       (fprintf out "#lang racket/base\n(provide helper)\n(define (helper) ~s)\n" value))))
 (define (run mode [state #f])
   (define-values (process out in err)
-    (apply subprocess #f #f #f (find-executable-path "racket") worker application database mode
+    (apply subprocess #f #f #f (find-exe) worker application database mode
            (if state (list state) '())))
   (close-output-port in)
   (define watchdog (thread (lambda () (unless (sync/timeout 30 process) (subprocess-kill process #t)))))

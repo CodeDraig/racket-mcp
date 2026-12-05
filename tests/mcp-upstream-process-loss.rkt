@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/list racket/port racket/runtime-path racket/async-channel mcp mcp/upstream mcp/http (only-in web-server/http header-field header-value))
+(require compiler/find-exe rackunit racket/file racket/list racket/port racket/runtime-path racket/async-channel mcp mcp/upstream mcp/http (only-in web-server/http header-field header-value))
 (define-runtime-path self "mcp-upstream-process-loss.rkt")
 (define caps (hasheq 'elicitation (hasheq) 'extensions (hasheq 'io.modelcontextprotocol/tasks (hasheq))))
 (module+ main
@@ -71,7 +71,7 @@
 (module+ test
   (define root (make-temporary-file "mcp-upstream-process-loss-~a" 'directory))
   (define (spawn directory mode control [url ""])
-    (subprocess #f #f #f (find-executable-path "racket") self directory mode control url))
+    (subprocess #f #f #f (find-exe) self directory mode control url))
   (define (cleanup p out in err)
     (close-output-port in)
     (unless (sync/timeout 5 p) (subprocess-kill p #t))

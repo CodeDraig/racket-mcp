@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/async-channel racket/port racket/string racket/tcp net/uri-codec mcp/oauth-http mcp/oauth-registration mcp/json mcp/storage mcp/oauth-registration-store
+(require compiler/find-exe rackunit racket/async-channel racket/port racket/string racket/tcp net/uri-codec mcp/oauth-http mcp/oauth-registration mcp/json mcp/storage mcp/oauth-registration-store
          racket/file racket/runtime-path
          (submod mcp/oauth-registration private))
 (define (peer response proc)
@@ -56,7 +56,7 @@
   (ensure-oauth-registration! store metadata request #:register register #:clock clock #:retry-uncertain? retry?))
 (define (child metadata request mode)
   (define-values (p out in err)
-    (subprocess #f #f #f (find-executable-path "racket") worker path
+    (subprocess #f #f #f (find-exe) worker path
                 (json->string metadata) (json->string request) mode))
   (close-output-port in)
   (define output (port->string out))

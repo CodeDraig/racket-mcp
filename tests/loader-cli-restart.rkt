@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/runtime-path mcp/stdio)
+(require compiler/find-exe rackunit racket/file racket/port racket/runtime-path mcp/stdio)
 (define-runtime-path cli "../mcp/cli.rkt")
 (define (check-loader-entry command)
   (define directory (make-temporary-file "mcp-loader-cli-~a" 'directory))
@@ -70,5 +70,5 @@
       (check-equal? (hash-ref (hash-ref changed-result 'result) 'resultType) "complete")
       (check-equal? (file->string completed) "before\nafter\n"))
     (lambda () (delete-directory/files directory))))
-(check-loader-entry (list (find-executable-path "racket") cli))
-(check-loader-entry (list (find-executable-path "raco") "mcp"))
+(check-loader-entry (list (find-exe) cli))
+(check-loader-entry (list (find-exe) "-l-" "raco" "mcp"))

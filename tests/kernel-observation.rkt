@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/runtime-path
+(require compiler/find-exe rackunit racket/file racket/port racket/runtime-path
          mcp/private/kernel-observation mcp/private/module-observation)
 (define original-eval (current-eval))
 (define original-compile (current-compile))
@@ -102,7 +102,7 @@
 (define-runtime-path example "../examples/greeter.rkt")
 (test-case "cold kernel entry observes all ordinary greeter dependencies"
   (define-values (process out in err)
-    (subprocess #f #f #f (find-executable-path "racket") worker example))
+    (subprocess #f #f #f (find-exe) worker example))
   (close-output-port in)
   (define watchdog (thread (lambda () (unless (sync/timeout 30 process) (subprocess-kill process #t)))))
   (define stdout (port->string out))

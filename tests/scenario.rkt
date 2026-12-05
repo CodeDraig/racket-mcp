@@ -1,5 +1,5 @@
 #lang racket/base
-(require rackunit racket/file racket/port racket/runtime-path racket/tcp mcp/scenario mcp/cli)
+(require compiler/find-exe rackunit racket/file racket/port racket/runtime-path racket/tcp mcp/scenario mcp/cli)
 (define-runtime-path cli "../mcp/cli.rkt")
 (define dir (make-temporary-file "mcp-scenarios-~a" 'directory))
 (define (source name text)
@@ -11,7 +11,7 @@
     (run-scenarios path)))
 (define (cli-result path)
   (define-values (process out in err)
-    (subprocess #f #f #f (find-executable-path "racket") cli "scenario" path))
+    (subprocess #f #f #f (find-exe) cli "scenario" path))
   (close-output-port in)
   (define output (box "")) (define errors (box ""))
   (define reader (thread (lambda () (set-box! output (port->string out)))))

@@ -1,8 +1,8 @@
 #lang racket/base
-(require rackunit racket/runtime-path mcp/scenario mcp/json)
+(require compiler/find-exe rackunit racket/runtime-path mcp/scenario mcp/json)
 (define-runtime-path example "../examples/greeter.rkt")
 (call-with-scenario-process
-  (list (find-executable-path "racket") "-l" "mcp/command" "--" "serve" example)
+  (list (find-exe) "-l" "mcp/command" "--" "serve" example)
   (lambda (session)
     (define outcome (scenario-process-call session "tools/call"
       (hasheq 'name "greet" 'arguments (hasheq 'name "Ada"))))

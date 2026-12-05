@@ -1,10 +1,10 @@
 #lang racket/base
-(require rackunit racket/file racket/list racket/port racket/runtime-path mcp)
+(require compiler/find-exe rackunit racket/file racket/list racket/port racket/runtime-path mcp)
 (define-runtime-path worker "task-restart-worker.rkt")
 (define dir (make-temporary-file "mcp-task-restart-~a" 'directory (current-directory)))
 (define (spawn db marker mode)
   (define-values (process out in err)
-    (subprocess #f #f #f (find-executable-path "racket") worker db marker mode))
+    (subprocess #f #f #f (find-exe) worker db marker mode))
   (close-output-port in)
   (values process out err))
 (define (run db marker mode)

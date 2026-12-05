@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/file racket/port racket/string mcp/json)
+(require compiler/find-exe racket/file racket/port racket/string mcp/json)
 ;; Release probe: changed imported code must not resume an old checkpoint. This
 ;; is deliberately not an expected-failure test in the passing native suite.
 (define worker-source
@@ -43,7 +43,7 @@ SOURCE
         (write `(define (helper) ,value) out) (newline out))))
   (define (run . arguments)
     (define-values (process out in err)
-      (apply subprocess #f #f #f (find-executable-path "racket") worker database arguments))
+      (apply subprocess #f #f #f (find-exe) worker database arguments))
     (close-output-port in)
     (define watchdog
       (thread (lambda () (unless (sync/timeout 30 process) (subprocess-kill process #t)))))

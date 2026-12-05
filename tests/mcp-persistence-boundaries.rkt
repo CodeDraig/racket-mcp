@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/file racket/list racket/port racket/runtime-path rackunit mcp)
+(require compiler/find-exe racket/file racket/list racket/port racket/runtime-path rackunit mcp)
 (define-runtime-path self "mcp-persistence-boundaries.rkt")
 (module+ main
   (define argv (current-command-line-arguments))
@@ -44,7 +44,7 @@
   (define root (make-temporary-file "mcp-persistence-boundaries-~a" 'directory))
   (define (spawn directory boundary mode)
     (define-values (p out in err)
-      (subprocess #f #f #f (find-executable-path "racket") self directory boundary mode))
+      (subprocess #f #f #f (find-exe) self directory boundary mode))
     (close-output-port in)
     (values p out err))
   (define (resume directory boundary)
